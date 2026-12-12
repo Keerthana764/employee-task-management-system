@@ -1,37 +1,31 @@
-
 # Employee Task Management System
 
-A MERN stack web application that helps administrators manage employees, assign tasks, and monitor task progress.
-
-Employees can register, wait for admin approval, view their assigned tasks, and update their task status.
+A simple MERN Stack web application with separate Admin and Employee portals. Administrators can manage employee registrations, approve employee access and assign tasks. Employees can view their assigned tasks and update their task status.
 
 ## Features
 
 ### Admin Portal
 - Default admin login.
-- View all registered employees.
+- View registered employees.
 - Approve employee registrations.
 - Assign tasks to approved employees.
 - View all assigned tasks.
-- Monitor employee task progress.
-- Delete tasks when they are no longer required.
-- Automatically refresh task statuses.
+- View employee task status.
 
 ### Employee Portal
 - Employee registration.
-- Login after admin approval.
+- Login only after admin approval.
 - View assigned tasks.
 - Update task status:
   - Pending
   - In Progress
   - Completed
 
-### Authentication and Security
+### Authentication
 - JWT-based authentication.
 - Password hashing using bcrypt.
 - Role-based access control.
-- Protected frontend routes.
-- Protected backend APIs.
+- Protected routes and APIs.
 
 ## Technology Stack
 
@@ -47,14 +41,28 @@ Employees can register, wait for admin approval, view their assigned tasks, and 
 ## Project Structure
 
 ```text
-employee-task-management/
+employee-task-management-system/
+│
 ├── backend/
 │   ├── config/
+│   │   └── db.js
 │   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── adminController.js
+│   │   └── taskController.js
 │   ├── middleware/
+│   │   └── authMiddleware.js
 │   ├── models/
+│   │   ├── User.js
+│   │   └── Task.js
 │   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── adminRoutes.js
+│   │   └── taskRoutes.js
 │   ├── scripts/
+│   │   └── createAdmin.js
+│   ├── .env.example
+│   ├── package.json
 │   └── server.js
 │
 ├── frontend/
@@ -62,7 +70,9 @@ employee-task-management/
 │   │   ├── components/
 │   │   ├── pages/
 │   │   ├── services/
-│   │   └── App.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── .env.example
 │   └── package.json
 │
 ├── .gitignore
@@ -71,7 +81,7 @@ employee-task-management/
 
 ## Prerequisites
 
-Install the following before running the project:
+Install the following:
 
 - Node.js
 - npm
@@ -80,14 +90,17 @@ Install the following before running the project:
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd employee-task-management
+git clone https://github.com/Keerthana764/employee-task-management-system.git
+
+cd employee-task-management-system
 ```
 
-### 2. Setup Backend
+### 2. Backend Setup
+
+Open a terminal:
 
 ```bash
 cd backend
@@ -96,15 +109,34 @@ npm install
 
 Create a `.env` file inside the backend folder using `.env.example` as a reference.
 
-Configure your MongoDB connection string, JWT secret, port, and admin credentials.
+Configure the following environment variables:
 
-Start the backend:
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+ADMIN_NAME=Admin
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_admin_password
+```
+
+Create the default admin account using the provided script:
+
+```bash
+node scripts/createAdmin.js
+```
+
+Start the backend server:
 
 ```bash
 npm run dev
 ```
 
-### 3. Setup Frontend
+The backend runs at:
+
+http://localhost:5000
+
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -113,7 +145,13 @@ cd frontend
 npm install
 ```
 
-Create a `.env` file using the frontend `.env.example`.
+Create a `.env` file inside the frontend folder using `.env.example` as a reference.
+
+Configure:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
 
 Start the frontend:
 
@@ -121,53 +159,54 @@ Start the frontend:
 npm run dev
 ```
 
-### 4. Access the Application
+The frontend runs at:
 
-Frontend: http://localhost:5173
-
-Backend: http://localhost:5000
+http://localhost:5173
 
 ## Application Workflow
 
 1. Employee registers an account.
-2. Admin views the registration.
-3. Admin approves the employee.
+2. Admin views registered employees.
+3. Admin approves employee access.
 4. Approved employee logs in.
-5. Admin assigns a task.
+5. Admin assigns a task to the employee.
 6. Employee views the assigned task.
 7. Employee updates the task status.
-8. Admin monitors the latest task status.
+8. Admin views the updated task status.
 
 ## Task Status
 
-- Pending
-- In Progress
-- Completed
+| Status | Description |
+|---|---|
+| Pending | Task has not been started. |
+| In Progress | Employee is working on the task. |
+| Completed | Employee has completed the task. |
 
-## API Overview
+## API Endpoints
+
+### Authentication
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | /api/auth/register | Public |
-| POST | /api/auth/login | Public |
-| POST | /api/auth/approval-status | Public |
-| GET | /api/admin/employees | Admin |
-| GET | /api/admin/pending | Admin |
-| PUT | /api/admin/approve/:id | Admin |
-| POST | /api/tasks | Admin |
-| GET | /api/tasks/all | Admin |
-| DELETE | /api/tasks/:id | Admin |
-| GET | /api/tasks/my-tasks | Employee |
-| PUT | /api/tasks/:id/status | Employee |
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| POST | `/api/auth/approval-status` | Public |
 
-## Future Improvements
+### Admin
 
-- Search and filter tasks.
-- Task deadlines and priorities.
-- Email notifications.
-- Dashboard analytics.
-- Deployment to cloud hosting.
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/admin/employees` | Admin |
+| GET | `/api/admin/pending` | Admin |
+| PUT | `/api/admin/approve/:id` | Admin |
+| POST | `/api/tasks` | Admin |
+| GET | `/api/tasks/all` | Admin |
 
-## Author
+### Employee
 
-Developed as a MERN Stack project.
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/tasks/my-tasks` | Employee |
+| PUT | `/api/tasks/:id/status` | Employee |
+
+
