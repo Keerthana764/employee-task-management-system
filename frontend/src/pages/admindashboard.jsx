@@ -7,7 +7,6 @@ function AdminDashboard() {
 
     const token = localStorage.getItem("token");
     const user = JSON.parse(localStorage.getItem("user") || "null");
-    const userRole = user?.role;
 
     const authConfig = useMemo(() => ({
         headers: {
@@ -16,8 +15,6 @@ function AdminDashboard() {
     }), [token]);
 
     const [employees, setEmployees] = useState([]);
-    const [pendingEmployees, setPendingEmployees] = useState([]);
-    const [tasks, setTasks] = useState([]);
 
     const [taskData, setTaskData] = useState({
         title: "",
@@ -25,35 +22,13 @@ function AdminDashboard() {
         assignedTo: ""
     });
 
-    const [loading, setLoading] = useState(true);
-    const [taskLoading, setTaskLoading] = useState(false);
-    const [error, setError] = useState("");
     const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [tasks, setTasks] = useState([]);
 
-    // Fetch all registered employees and pending employees
-    const fetchEmployees = useCallback(async () => {
-        try {
-            const [employeesResponse, pendingResponse] =
-                await Promise.all([
-                    api.get("/admin/employees", authConfig),
-                    api.get("/admin/pending", authConfig)
-                ]);
-
-            setEmployees(employeesResponse.data.employees || []);
-            setPendingEmployees(
-                pendingResponse.data.employees || []
-            );
-
-        } catch (error) {
-            setError(
-                error.response?.data?.message ||
-                "Unable to fetch employee details."
-            );
-        }
-    }, [authConfig]);
-
-    // Fetch all tasks with their latest status
-    const fetchAllTasks = useCallback(async () => {
+    // Fetch tasks for admin
+    const fetchTasks = useCallback(async () => {
         try {
             const response = await api.get(
                 "/tasks/all",
@@ -62,42 +37,42 @@ function AdminDashboard() {
 
             setTasks(response.data.tasks || []);
 
+        } catch {
+            setError("Unable to fetch assigned tasks.");
+        }
+    }, [authConfig]);
+
+    // Get registered employees
+    const fetchEmployees = useCallback(async () => {
+        try {
+            const response = await api.get(
+                "/admin/employees",
+                authConfig
+            );
+
+            setEmployees(response.data.employees || []);
+
         } catch (error) {
-            console.error(
-                "Task status refresh failed:",
-                error.response?.data || error.message
+            setError(
+                error.response?.data?.message ||
+                "Unable to load employees."
             );
         }
     }, [authConfig]);
 
-    // Initial loading and automatic task status refresh
+    // Check admin login
     useEffect(() => {
-        if (!token || userRole !== "admin") {
+        if (!token || user?.role !== "admin") {
             navigate("/login", { replace: true });
-            return undefined;
+            return;
         }
 
-        const initialLoad = setTimeout(async () => {
-            await Promise.all([
-                fetchEmployees(),
-                fetchAllTasks()
-            ]);
-
-            setLoading(false);
-        }, 0);
-
-        // Automatically fetch updated task statuses every 5 seconds
-        const intervalId = setInterval(() => {
-            fetchAllTasks();
-        }, 5000);
-
-        // Stop polling when the admin leaves the dashboard
-        return () => {
-            clearTimeout(initialLoad);
-            clearInterval(intervalId);
+        const loadDashboard = async () => {
+            await Promise.all([fetchEmployees(), fetchTasks()]);
         };
 
-    }, [fetchAllTasks, fetchEmployees, navigate, token, userRole]);
+        void loadDashboard();
+    }, [fetchEmployees, fetchTasks, navigate, token, user?.role]);
 
     // Approve employee
     const handleApprove = async (employeeId) => {
@@ -113,7 +88,7 @@ function AdminDashboard() {
 
             setMessage("Employee approved successfully!");
 
-            await fetchEmployees();
+            fetchEmployees();
 
         } catch (error) {
             setError(
@@ -124,28 +99,22 @@ function AdminDashboard() {
     };
 
     // Handle task form input
-    const handleTaskChange = (e) => {
+    const handleChange = (e) => {
         const { name, value } = e.target;
 
-        setTaskData((prev) => ({
-            ...prev,
+        setTaskData({
+            ...taskData,
             [name]: value
-        }));
+        });
     };
 
-    // Assign task to employee
+    // Assign task
     const handleAssignTask = async (e) => {
         e.preventDefault();
 
-        setError("");
         setMessage("");
-
-        if (!taskData.assignedTo) {
-            setError("Please select an employee.");
-            return;
-        }
-
-        setTaskLoading(true);
+        setError("");
+        setLoading(true);
 
         try {
             await api.post(
@@ -162,8 +131,7 @@ function AdminDashboard() {
                 assignedTo: ""
             });
 
-            // Immediately fetch the newly assigned task
-            await fetchAllTasks();
+            fetchTasks();
 
         } catch (error) {
             setError(
@@ -171,37 +139,9 @@ function AdminDashboard() {
                 "Unable to assign task."
             );
         } finally {
-            setTaskLoading(false);
+            setLoading(false);
         }
     };
-
-    // Delete task
-    const handleDeleteTask = async (taskId) => {
-        const confirmed = window.confirm(
-            "Are you sure you want to delete this task?"
-        );
-
-        if (!confirmed) return;
-
-        setError("");
-        setMessage("");
-
-        try {
-            await api.delete(`/tasks/${taskId}`, authConfig);
-
-            setMessage("Task deleted successfully!");
-
-            // Refresh task list immediately
-            await fetchAllTasks();
-
-        } catch (error) {
-            setError(
-                error.response?.data?.message ||
-                "Unable to delete task."
-            );
-        }
-    };
-
 
     // Logout
     const handleLogout = () => {
@@ -211,52 +151,19 @@ function AdminDashboard() {
         navigate("/login", { replace: true });
     };
 
-    // Task summary counts
-    const pendingCount = tasks.filter(
-        (task) => task.status === "Pending"
-    ).length;
-
-    const inProgressCount = tasks.filter(
-        (task) => task.status === "In Progress"
-    ).length;
-
-    const completedCount = tasks.filter(
-        (task) => task.status === "Completed"
-    ).length;
-
-    if (loading) {
-        return (
-            <div className="dashboard-loading">
-                Loading Admin Dashboard...
-            </div>
-        );
-    }
-
     return (
         <div className="dashboard-container">
 
-            {/* Dashboard Header */}
             <header className="dashboard-header">
                 <div>
                     <h1>Admin Dashboard</h1>
-                    <p>
-                        Welcome, {user?.name || "Admin"}
-                    </p>
+                    <p>Welcome, {user?.name || "Admin"}</p>
                 </div>
 
-                <button
-                    className="logout-button"
-                    onClick={handleLogout}
-                >
+                <button className="logout-button" onClick={handleLogout}>
                     Logout
                 </button>
             </header>
-
-            {error && (
-                <div className="error-message">
-                    {error}
-                </div>
-            )}
 
             {message && (
                 <div className="success-message">
@@ -264,86 +171,15 @@ function AdminDashboard() {
                 </div>
             )}
 
-            {/* Summary Cards */}
-            <section className="summary-grid">
-
-                <div className="summary-card">
-                    <h3>Total Employees</h3>
-                    <h2>{employees.length}</h2>
+            {error && (
+                <div className="error-message">
+                    {error}
                 </div>
+            )}
 
-                <div className="summary-card">
-                    <h3>Pending Approvals</h3>
-                    <h2>{pendingEmployees.length}</h2>
-                </div>
-
-                <div className="summary-card">
-                    <h3>Approved Employees</h3>
-                    <h2>
-                        {employees.filter(
-                            (employee) => employee.isApproved
-                        ).length}
-                    </h2>
-                </div>
-
-                <div className="summary-card">
-                    <h3>Total Tasks</h3>
-                    <h2>{tasks.length}</h2>
-                </div>
-
-            </section>
-
-            {/* Pending Employee Approvals */}
+            {/* Employee Registration Section */}
             <section className="dashboard-section">
-                <h2>Pending Employee Approvals</h2>
-
-                {pendingEmployees.length === 0 ? (
-                    <p>No pending employee approvals.</p>
-                ) : (
-                    <div className="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Registration Date</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {pendingEmployees.map((employee) => (
-                                    <tr key={employee._id}>
-                                        <td>{employee.name}</td>
-                                        <td>{employee.email}</td>
-                                        <td>
-                                            {employee.createdAt
-                                                ? new Date(
-                                                    employee.createdAt
-                                                ).toLocaleDateString()
-                                                : "-"}
-                                        </td>
-                                        <td>
-                                            <button
-                                                className="approve-button"
-                                                onClick={() =>
-                                                    handleApprove(employee._id)
-                                                }
-                                            >
-                                                Approve
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
-
-            {/* All Employees */}
-            <section className="dashboard-section">
-                <h2>All Employees</h2>
+                <h2>Registered Employees</h2>
 
                 {employees.length === 0 ? (
                     <p>No employees registered yet.</p>
@@ -354,7 +190,8 @@ function AdminDashboard() {
                                 <tr>
                                     <th>Name</th>
                                     <th>Email</th>
-                                    <th>Approval Status</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
 
@@ -363,18 +200,28 @@ function AdminDashboard() {
                                     <tr key={employee._id}>
                                         <td>{employee.name}</td>
                                         <td>{employee.email}</td>
+
                                         <td>
-                                            <span
-                                                className={
-                                                    employee.isApproved
-                                                        ? "status-approved"
-                                                        : "status-pending"
-                                                }
-                                            >
-                                                {employee.isApproved
-                                                    ? "Approved"
-                                                    : "Pending"}
-                                            </span>
+                                            {employee.isApproved
+                                                ? "Approved"
+                                                : "Pending"}
+                                        </td>
+
+                                        <td>
+                                            {!employee.isApproved && (
+                                                <button
+                                                    className="approve-button"
+                                                    onClick={() =>
+                                                        handleApprove(employee._id)
+                                                    }
+                                                >
+                                                    Approve
+                                                </button>
+                                            )}
+
+                                            {employee.isApproved && (
+                                                <span>Approved</span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
@@ -384,9 +231,9 @@ function AdminDashboard() {
                 )}
             </section>
 
-            {/* Assign Task */}
+            {/* Assign Task Section */}
             <section className="dashboard-section">
-                <h2>Assign Task to Employee</h2>
+                <h2>Assign Task</h2>
 
                 <form
                     className="task-form"
@@ -394,92 +241,64 @@ function AdminDashboard() {
                 >
                     <div>
                         <label>Task Title</label>
+
                         <input
                             type="text"
                             name="title"
                             placeholder="Enter task title"
                             value={taskData.title}
-                            onChange={handleTaskChange}
+                            onChange={handleChange}
                             required
                         />
                     </div>
 
                     <div>
                         <label>Task Description</label>
+
                         <textarea
                             name="description"
                             placeholder="Enter task description"
                             value={taskData.description}
-                            onChange={handleTaskChange}
+                            onChange={handleChange}
                             required
                         />
                     </div>
 
                     <div>
                         <label>Select Employee</label>
+
                         <select
                             name="assignedTo"
                             value={taskData.assignedTo}
-                            onChange={handleTaskChange}
+                            onChange={handleChange}
                             required
                         >
                             <option value="">
-                                Select an approved employee
+                                Select an employee
                             </option>
 
                             {employees
-                                .filter(
-                                    (employee) => employee.isApproved
-                                )
-                                .map((employee) => (
+                                .filter(employee => employee.isApproved)
+                                .map(employee => (
                                     <option
                                         key={employee._id}
                                         value={employee._id}
                                     >
-                                        {employee.name} ({employee.email})
+                                        {employee.name}
                                     </option>
                                 ))}
                         </select>
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={taskLoading}
-                    >
-                        {taskLoading
-                            ? "Assigning..."
-                            : "Assign Task"}
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Assigning..." : "Assign Task"}
                     </button>
                 </form>
             </section>
 
-            {/* All Assigned Tasks and Live Status */}
+            {/* Assigned Tasks */}
             <section className="dashboard-section">
-                <div className="dashboard-header">
-                    <div>
-                        <h2>Assigned Tasks</h2>
-                        <p>
-                            Task statuses update automatically every 5 seconds.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="summary-grid">
-                    <div className="summary-card">
-                        <h3>Pending</h3>
-                        <h2>{pendingCount}</h2>
-                    </div>
-
-                    <div className="summary-card">
-                        <h3>In Progress</h3>
-                        <h2>{inProgressCount}</h2>
-                    </div>
-
-                    <div className="summary-card">
-                        <h3>Completed</h3>
-                        <h2>{completedCount}</h2>
-                    </div>
-                </div>
+                <h2>Assigned Tasks</h2>
 
                 {tasks.length === 0 ? (
                     <p>No tasks assigned yet.</p>
@@ -488,13 +307,9 @@ function AdminDashboard() {
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Task</th>
-                                    <th>Description</th>
-                                    <th>Assigned Employee</th>
-                                    <th>Email</th>
+                                    <th>Task Title</th>
+                                    <th>Employee</th>
                                     <th>Status</th>
-                                    <th>Assigned Date</th>
-                                    <th>Action</th>
                                 </tr>
                             </thead>
 
@@ -502,45 +317,12 @@ function AdminDashboard() {
                                 {tasks.map((task) => (
                                     <tr key={task._id}>
                                         <td>{task.title}</td>
-                                        <td>{task.description}</td>
 
                                         <td>
                                             {task.assignedTo?.name || "Unknown"}
                                         </td>
 
-                                        <td>
-                                            {task.assignedTo?.email || "-"}
-                                        </td>
-
-                                        <td>
-                                            <span
-                                                className={
-                                                    task.status === "Completed"
-                                                        ? "status-approved"
-                                                        : task.status === "In Progress"
-                                                            ? "status-in-progress"
-                                                            : "status-pending"
-                                                }
-                                            >
-                                                {task.status}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            {task.createdAt
-                                                ? new Date(
-                                                    task.createdAt
-                                                ).toLocaleDateString()
-                                                : "-"}
-                                        </td>
-                                        <td>
-                                            <button
-                                                onClick={() => handleDeleteTask(task._id)}
-                                                className="btn btn-danger"
-                                            >
-                                                Delete
-                                            </button>
-                                        </td>
+                                        <td>{task.status}</td>
                                     </tr>
                                 ))}
                             </tbody>

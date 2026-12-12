@@ -5,8 +5,7 @@ const {
     createTask,
     getMyTasks,
     updateTaskStatus,
-    getAllTasks,
-    deleteTask
+    getAllTasks
 } = require("../controllers/taskController");
 
 const {
@@ -20,10 +19,6 @@ router.post("/", protect, adminOnly, createTask);
 
 // Admin: view all assigned tasks and their statuses
 router.get("/all", protect, adminOnly, getAllTasks);
-
-// Admin: Delete a task
-router.delete("/:id", protect, adminOnly, deleteTask);
-
 
 // Employee: view only their own tasks
 router.get("/my-tasks", protect, employeeOnly, getMyTasks);
