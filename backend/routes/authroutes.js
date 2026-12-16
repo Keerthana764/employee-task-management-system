@@ -7,7 +7,7 @@ const {
     registerUser,
     loginUser,
     checkApprovalStatus
-} = require("../controllers/authController");
+} = require("../controllers/authcontroller");
 
 router.post("/register", registerUser);
 

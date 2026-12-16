@@ -107,26 +107,17 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder using `.env.example` as a reference.
-
-Configure the following environment variables:
+Create a `.env` file inside the `backend` folder using `backend/.env.example` as a reference:
 
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-ADMIN_NAME=Admin
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=your_admin_password
+JWT_SECRET=your_long_random_secret
+ADMIN_EMAIL=admin@taskmanagement.com
+ADMIN_PASSWORD=12345
 ```
 
-Create the default admin account using the provided script:
-
-```bash
-node scripts/createAdmin.js
-```
-
-Start the backend server:
+Start the backend (the default admin account is automatically created on startup if `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, or you can run `npm run create-admin` manually):
 
 ```bash
 npm run dev
@@ -145,9 +136,7 @@ cd frontend
 npm install
 ```
 
-Create a `.env` file inside the frontend folder using `.env.example` as a reference.
-
-Configure:
+Create a `.env` file inside the `frontend` folder using `frontend/.env.example` as a reference:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -162,6 +151,13 @@ npm run dev
 The frontend runs at:
 
 http://localhost:5173
+
+### Default Admin Credentials
+
+- **Email:** `admin@taskmanagement.com`
+- **Password:** `12345`
+
+> **Note:** Newly registered employees require admin approval before they can log in. Log in with the admin account above to approve pending employee registrations.
 
 ## Application Workflow
 

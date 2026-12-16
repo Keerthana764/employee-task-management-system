@@ -6,11 +6,11 @@ import {
     Navigate
 } from "react-router-dom";
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import AdminDashboard from "./pages/AdminDashboard";
-import EmployeeDashboard from "./pages/EmployeeDashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
+import Login from "./pages/login";
+import Register from "./pages/register";
+import AdminDashboard from "./pages/admindashboard";
+import EmployeeDashboard from "./pages/employeedashboard";
+import ProtectedRoute from "./components/protectedroute";
 
 function App() {
     return (

@@ -1,5 +1,5 @@
-const Task = require("../models/Task");
-const User = require("../models/User");
+const Task = require("../models/task");
+const User = require("../models/user");
 const mongoose = require("mongoose");
 
 // 1. Admin creates and assigns a task

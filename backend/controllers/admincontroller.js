@@ -1,5 +1,5 @@
 
-const User = require("../models/User");
+const User = require("../models/user");
 
 // 1. Get all employees
 const getEmployees = async (req, res) => {

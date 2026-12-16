@@ -1,39 +1,22 @@
-
 require("dotenv").config();
 
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const User = require("../models/User");
+const connectDB = require("../config/db");
+const ensureDefaultAdmin = require("../config/seedadmin");
 
 const createAdmin = async () => {
     try {
-        await mongoose.connect(process.env.MONGO_URI, {
-            dbName: "employee_task_management"
-        });
+        await connectDB();
 
-        const existingAdmin = await User.findOne({
-            email: process.env.ADMIN_EMAIL
-        });
+        const result = await ensureDefaultAdmin();
 
-        if (existingAdmin) {
-            console.log("Admin already exists");
-        } else {
-            const hashedPassword = await bcrypt.hash(
-                process.env.ADMIN_PASSWORD,
-                10
-            );
-
-            await User.create({
-                name: "Administrator",
-                email: process.env.ADMIN_EMAIL,
-                password: hashedPassword,
-                role: "admin",
-                isApproved: true
-            });
-
+        if (result.skipped) {
+            console.log("ADMIN_EMAIL or ADMIN_PASSWORD is not set in .env");
+        } else if (result.created) {
             console.log("Default admin created successfully");
+        } else {
+            console.log("Admin already exists");
         }
-
     } catch (error) {
         console.error(error.message);
     } finally {

@@ -6,13 +6,13 @@ const {
     getMyTasks,
     updateTaskStatus,
     getAllTasks
-} = require("../controllers/taskController");
+} = require("../controllers/taskcontroller");
 
 const {
     protect,
     adminOnly,
     employeeOnly
-} = require("../middleware/authMiddleware");
+} = require("../middleware/authmiddleware");
 
 // Admin: assign a task
 router.post("/", protect, adminOnly, createTask);

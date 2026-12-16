@@ -6,12 +6,12 @@ const {
     getEmployees,
     getPendingEmployees,
     approveEmployee
-} = require("../controllers/adminController");
+} = require("../controllers/admincontroller");
 
 const {
     protect,
     adminOnly
-} = require("../middleware/authMiddleware");
+} = require("../middleware/authmiddleware");
 
 // Protect every admin route
 router.use(protect, adminOnly);

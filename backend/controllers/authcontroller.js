@@ -1,5 +1,5 @@
 
-const User = require("../models/User");
+const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 
 // Employee Registration
@@ -15,7 +15,9 @@ const registerUser = async (req, res) => {
         }
 
         // Check existing email
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
 
         if (existingUser) {
             return res.status(409).json({

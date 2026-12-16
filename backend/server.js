@@ -4,6 +4,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+const ensureDefaultAdmin = require("./config/seedadmin");
 
 const app = express();
 
@@ -13,13 +14,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // authRoutes
-const authRoutes = require("./routes/authRoutes");
+const authRoutes = require("./routes/authroutes");
 app.use("/api/auth", authRoutes);
 // Admin routes
-const adminRoutes = require("./routes/adminRoutes");
+const adminRoutes = require("./routes/adminroutes");
 app.use("/api/admin", adminRoutes);
 //task routes
-const taskRoutes = require("./routes/taskRoutes");
+const taskRoutes = require("./routes/taskroutes");
 app.use("/api/tasks", taskRoutes);
 
 
@@ -35,6 +36,11 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
     try {
         await connectDB();
+
+        const adminResult = await ensureDefaultAdmin();
+        if (adminResult.created) {
+            console.log("Default admin created successfully");
+        }
 
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
