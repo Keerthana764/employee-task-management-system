@@ -71,6 +71,15 @@ function Login() {
         }
     };
 
+    const fillDemoAdmin = () => {
+        setFormData({
+            email: "admin@taskmanagement.com",
+            password: "12345"
+        });
+        setError("");
+        setSuccess("");
+    };
+
     const checkApproval = async () => {
         if (!formData.email.trim()) {
             setError("Please enter your registered email address.");
@@ -163,9 +172,22 @@ function Login() {
                         : "Check Approval Status"}
                 </button>
 
+                <div className="demo-credentials">
+                    <p className="demo-title">Demo Admin Credentials</p>
+                    <p>Email: <strong>admin@taskmanagement.com</strong></p>
+                    <p>Password: <strong>12345</strong></p>
+                    <button
+                        type="button"
+                        className="demo-fill-button"
+                        onClick={fillDemoAdmin}
+                    >
+                        Use Demo Admin
+                    </button>
+                </div>
+
                 <p className="auth-footer">
-                    Don't have an account?{" "}
-                    <Link to="/register">Register here</Link>
+                    New employee? Not registered yet?{" "}
+                    <Link to="/register">Register here</Link>, wait for admin approval, and then login.
                 </p>
             </div>
         </div>

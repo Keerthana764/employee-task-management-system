@@ -173,6 +173,38 @@ select:disabled {
     box-shadow: none;
 }
 
+.demo-credentials {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    font-size: 13px;
+    color: #334155;
+}
+
+.demo-credentials p {
+    margin: 2px 0;
+}
+
+.demo-title {
+    font-weight: 700;
+    color: #172033;
+    margin-bottom: 6px !important;
+}
+
+.demo-fill-button {
+    width: 100%;
+    margin-top: 10px;
+    background: #1e293b !important;
+    color: #fff !important;
+}
+
+.demo-fill-button:hover:not(:disabled) {
+    background: #0f172a !important;
+    box-shadow: none;
+}
+
 .auth-footer {
     margin: 22px 0 0;
     text-align: center;
