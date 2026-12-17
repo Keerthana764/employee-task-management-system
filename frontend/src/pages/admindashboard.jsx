@@ -72,6 +72,21 @@ function AdminDashboard() {
         };
 
         void loadDashboard();
+
+        const intervalId = setInterval(() => {
+            void loadDashboard();
+        }, 5000);
+
+        const handleFocus = () => {
+            void loadDashboard();
+        };
+
+        window.addEventListener("focus", handleFocus);
+
+        return () => {
+            clearInterval(intervalId);
+            window.removeEventListener("focus", handleFocus);
+        };
     }, [fetchEmployees, fetchTasks, navigate, token, user?.role]);
 
     // Approve employee
