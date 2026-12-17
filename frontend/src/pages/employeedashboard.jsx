@@ -5,8 +5,8 @@ import api from "../services/api";
 function EmployeeDashboard() {
     const navigate = useNavigate();
 
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const token = sessionStorage.getItem("token");
+    const user = JSON.parse(sessionStorage.getItem("user") || "null");
 
     const authConfig = useMemo(() => ({
         headers: {
@@ -52,8 +52,8 @@ function EmployeeDashboard() {
 
     // Logout
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
 
         navigate("/login", { replace: true });
     };
@@ -93,8 +93,20 @@ function EmployeeDashboard() {
 
         void loadTasks();
 
+        const intervalId = setInterval(() => {
+            void loadTasks();
+        }, 5000);
+
+        const handleFocus = () => {
+            void loadTasks();
+        };
+
+        window.addEventListener("focus", handleFocus);
+
         return () => {
             isActive = false;
+            clearInterval(intervalId);
+            window.removeEventListener("focus", handleFocus);
         };
     }, [authConfig, navigate, token, user?.role]);
 

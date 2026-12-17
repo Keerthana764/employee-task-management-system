@@ -49,8 +49,8 @@ function Login() {
 
             const { token, user } = response.data;
 
-            localStorage.setItem("token", token);
-            localStorage.setItem(
+            sessionStorage.setItem("token", token);
+            sessionStorage.setItem(
                 "user",
                 JSON.stringify(user)
             );

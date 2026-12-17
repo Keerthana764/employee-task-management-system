@@ -5,8 +5,8 @@ import api from "../services/api";
 function AdminDashboard() {
     const navigate = useNavigate();
 
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const token = sessionStorage.getItem("token");
+    const user = JSON.parse(sessionStorage.getItem("user") || "null");
 
     const authConfig = useMemo(() => ({
         headers: {
@@ -145,8 +145,8 @@ function AdminDashboard() {
 
     // Logout
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
 
         navigate("/login", { replace: true });
     };
